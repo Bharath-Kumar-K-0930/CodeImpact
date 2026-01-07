@@ -6,7 +6,8 @@ export const fetchAnalysis = async (
     if (params.path) query.append('path', params.path);
     if (params.repo) query.append('repo', params.repo);
 
-    const url = `http://localhost:4000/api/analyze?${query.toString()}`;
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+    const url = `${baseUrl}/api/analyze?${query.toString()}`;
 
     try {
         const response = await fetch(url);
