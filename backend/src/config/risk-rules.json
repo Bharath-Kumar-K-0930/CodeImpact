@@ -1,0 +1,31 @@
+{
+    "thresholds": {
+        "highRisk": 70,
+        "mediumRisk": 30
+    },
+    "architecture": {
+        "forbidden": [
+            {
+                "from": "utils",
+                "to": "services",
+                "message": "Architecture Violation: 'Utils' cannot import 'Services'. Circular dependency risk."
+            },
+            {
+                "from": "shared",
+                "to": "features",
+                "message": "shared module should not depend on features."
+            },
+            {
+                "from": "frontend",
+                "to": "backend",
+                "message": "Frontend cannot directly import Backend code."
+            }
+        ]
+    },
+    "weights": {
+        "impact": 0.25,
+        "depth": 0.15,
+        "history": 0.3,
+        "test": 0.3
+    }
+}

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  /* GolfSpace Palette */
+  --color-golf-gray: #6e6e6e;
+  --color-golf-lime: #bcfd4c;
+
+  /* Neutral Dark Scale */
+  --color-surface-dark: #121212;
+  --color-surface-mid: #1e1e1e;
+
+  /* Semantic Mapping */
+  --background: var(--color-surface-dark);
+  --foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Brand Colors */
+  --color-brand-lime: var(--color-golf-lime);
+  --color-brand-gray: var(--color-golf-gray);
+
+  /* Surfaces */
+  --color-brand-surface: var(--color-surface-mid);
+  --color-brand-card: var(--color-golf-gray);
+
+  /* Functional Colors */
+  --color-brand-error: #ff3366;
+  --color-brand-success: var(--color-golf-lime);
+}
+
+body {
+  background-color: #121212;
+  /* Hardcoded debug */
+  color: #ffffff;
+  font-family: 'Inter', system-ui, sans-serif;
+  /* overflow: hidden; REMOVED to allow scrolling on dashboard */
+}
+
+/* Scrollbars - Minimal Clean */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-brand-gray);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-lime);
+}

@@ -1,0 +1,26 @@
+{
+  "name": "code-impact-backend",
+  "version": "1.0.0",
+  "description": "Backend API for CodeImpact Change Analyzer",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.26.0",
+    "@babel/traverse": "^7.26.0",
+    "adm-zip": "^0.5.16",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "glob": "^10.3.10",
+    "mongoose": "^8.0.3",
+    "multer": "^2.0.2",
+    "simple-git": "^3.21.0"
+  },
+  "devDependencies": {
+    "jest": "^30.2.0"
+  }
+}
