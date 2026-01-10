@@ -432,7 +432,7 @@ export default function Dashboard() {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-white/5 bg-[#0a0a0a] py-8 text-center text-xs text-gray-600 font-mono">
+            <div className="border-t border-brand-lime/10 bg-[#050505] py-10 text-center text-xs text-gray-600 font-mono relative z-10">
                 <div className="flex items-center justify-center gap-2 mb-2 opacity-50">
                     <Logo size={16} />
                     <span className="font-bold uppercase tracking-widest">CodeImpact Intelligence</span>
