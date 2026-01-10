@@ -7,6 +7,7 @@ export const fetchAnalysis = async (
     if (params.repo) query.append('repo', params.repo);
 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+    console.log("[CodeImpact] Using API URL:", baseUrl); // Debug log
     const url = `${baseUrl}/api/analyze?${query.toString()}`;
 
     try {
