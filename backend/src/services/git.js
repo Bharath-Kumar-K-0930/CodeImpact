@@ -14,7 +14,11 @@ const getGit = (rootDir) => simpleGit(rootDir);
 
 export const cloneRepository = async (repoUrl) => {
     // Extract repo name from URL (e.g. https://github.com/owner/repo.git -> repo)
-    const repoName = repoUrl.split('/').pop().replace('.git', '');
+    // Extract repo name and sanitize options
+    let repoName = repoUrl.split('/').pop().replace('.git', '');
+    // Sanitize for Windows/FS (remove ?, :, /, \, *, ", <, >, |)
+    repoName = repoName.replace(/[<>:"/\\|?*]/g, '_');
+
     const tempDir = path.join(os.tmpdir(), 'codeimpact-repos', repoName);
 
     console.log(`Cloning ${repoUrl} to ${tempDir}...`);

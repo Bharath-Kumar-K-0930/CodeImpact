@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { fetchAnalysis } from '../../lib/api';
-import { ShieldAlert, Activity, AlertTriangle, CheckCircle, GitBranch, GitCommit, User, Zap, Layers, Server, Code, FileText, ArrowRight } from 'lucide-react';
+import { GitBranch, Code, AlertTriangle, Shield, Zap, FileText, CheckCircle, Activity, Layout, Info, ShieldAlert, GitCommit, Layers, ArrowRight } from "lucide-react";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import Link from 'next/link';
 import { Logo } from '../../components/Logo';
 
@@ -90,17 +92,112 @@ export default function Dashboard() {
         totalRisk: s.risk
     })).sort((a, b) => b.totalRisk - a.totalRisk);
 
+    // --- EXPORT PREP ---
+    const sortedRisks = [...nodes].sort((a: any, b: any) => b.risk.score - a.risk.score);
+    const totalFiles = nodes.length;
+    const healthScore = 100 - riskScore;
+    const highRiskCount = highRisk.length;
+
     const handleExport = () => {
         if (!data) return;
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `codeimpact-report-${new Date().toISOString().split('T')[0]}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+
+        // --- Header ---
+        doc.setFillColor(188, 253, 76); // Brand Lime
+        doc.rect(0, 0, pageWidth, 20, 'F');
+        doc.setFontSize(16);
+        doc.setTextColor(0, 0, 0); // Black
+        doc.text("CodeImpact Intelligence Report", 14, 13);
+
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - 14, 13, { align: 'right' });
+
+        // --- Metadata ---
+        doc.setTextColor(0);
+        doc.setFontSize(12);
+        doc.text(`Repository: ${repoName}`, 14, 30);
+        doc.setFontSize(10);
+        doc.text(`Branch: ${gitMeta.branch} | Tech Stack: ${techStack}`, 14, 36);
+
+        // --- Executive Summary ---
+        doc.setFillColor(240, 240, 240);
+        doc.rect(14, 42, pageWidth - 28, 25, 'F');
+
+        doc.setFontSize(11);
+        doc.text("Executive Summary", 20, 50);
+
+        doc.setFontSize(10);
+        doc.text(`Total Files: ${totalFiles}`, 20, 58);
+        doc.text(`Architecture Health: ${healthScore}%`, 80, 58);
+        doc.text(`High Risk Files: ${highRiskCount}`, 140, 58);
+
+        let yPos = 75;
+
+        // --- Top Risky Files Table ---
+        doc.setFontSize(12);
+        doc.setTextColor(0);
+        doc.text("Top Risky Files", 14, yPos);
+        yPos += 5;
+
+        const riskTableData = sortedRisks.slice(0, 10).map((r: any, i: number) => [
+            i + 1,
+            r.id.split('/').pop() || r.id,
+            r.risk.score || 0,
+            r.risk.details?.reasons?.[0] || 'Complexity'
+        ]);
+
+        autoTable(doc, {
+            startY: yPos,
+            head: [['Rank', 'File', 'Risk Score', 'Primary Factor']],
+            body: riskTableData,
+            headStyles: { fillColor: [50, 50, 50], textColor: 255 },
+            alternateRowStyles: { fillColor: [245, 245, 245] },
+            margin: { top: 10 }
+        });
+
+        // @ts-ignore
+        yPos = doc.lastAutoTable.finalY + 15;
+
+        // --- Architectural Hotspots (High Churn + Risk) ---
+        doc.text("Architectural Hotspots (High Churn & Risk)", 14, yPos);
+        yPos += 5;
+
+        const hotspotData = sortedRisks
+            .filter((r: any) => (r.git?.churn || 0) > 0.3)
+            .slice(0, 5)
+            .map((r: any) => [
+                r.id.split('/').pop(),
+                r.risk.score || 0,
+                `${Math.round((r.git?.churn || 0) * 100)}%`
+            ]);
+
+        if (hotspotData.length > 0) {
+            autoTable(doc, {
+                startY: yPos,
+                head: [['File', 'Risk Score', 'Churn Rate']],
+                body: hotspotData,
+                headStyles: { fillColor: [188, 253, 76], textColor: 0 }, // Lime header
+                theme: 'grid'
+            });
+        } else {
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("No significant architectural hotspots detected.", 14, yPos + 10);
+        }
+
+        // --- Footer ---
+        const pageCount = doc.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text(`Page ${i} of ${pageCount} | CodeImpact - AI Driven Code Analysis`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
+        }
+
+        doc.save(`codeimpact-report-${repoName}-${new Date().toISOString().split('T')[0]}.pdf`);
     };
 
     return (
@@ -127,7 +224,7 @@ export default function Dashboard() {
                         onClick={handleExport}
                         className="bg-brand-lime text-black px-4 py-2 text-xs font-black uppercase tracking-widest rounded hover:bg-white transition-colors"
                     >
-                        Export Report
+                        Export PDF Report
                     </button>
                 </div>
             </div>
