@@ -441,9 +441,9 @@ export default function Dashboard() {
                 <div className="mt-4 flex justify-center gap-4 text-[10px] uppercase tracking-widest text-gray-700">
                     <span>v1.0.0</span>
                     <span>•</span>
-                    <span>Privacy</span>
+                    <a href="https://github.com/Bharath-Kumar-K-0930" target="_blank" rel="noopener noreferrer" className="hover:text-brand-lime transition-colors">GitHub</a>
                     <span>•</span>
-                    <span>Docs</span>
+                    <a href="https://www.linkedin.com/in/bharath-kumar-k-b35ba0304" target="_blank" rel="noopener noreferrer" className="hover:text-brand-lime transition-colors">LinkedIn</a>
                 </div>
             </div>
         </div>
